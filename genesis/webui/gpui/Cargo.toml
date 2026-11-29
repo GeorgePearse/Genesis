@@ -1,0 +1,30 @@
+[package]
+name = "genesis-gpui"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Native desktop viewer for Genesis evolution runs, built with GPUI"
+publish = false
+
+# A standalone package: it is not a member of the repository's Cargo workspace,
+# so the engine's CI does not need GPUI's platform dependencies.
+[workspace]
+
+[[bin]]
+name = "genesis-gpui"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+similar = "2"
+syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
+ureq = { version = "2", features = ["json"] }
+walkdir = "2"
+
+[profile.release]
+opt-level = 3
+strip = true
