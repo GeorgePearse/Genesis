@@ -394,7 +394,7 @@ mod tests {
                 "google" => gemini::Gemini {
                     http: http.clone(),
                     base_url: String::new(),
-                    api_key: String::new(),
+                    auth: gemini::GeminiAuth::ApiKey(String::new()),
                 }
                 .parse(&call, &text, 0.0),
                 _ => anthropic::Anthropic {

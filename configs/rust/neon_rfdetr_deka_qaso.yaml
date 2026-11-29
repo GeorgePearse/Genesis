@@ -1,0 +1,19 @@
+# gemini-4-neon evolving RF-DETR launch overrides for Deka QASO. Each evaluation is one ~$1.8, ~25-minute Modal
+# fine-tune, so the generation count is the GPU budget (16 generations ~ $30). Two fine-tunes at once.
+# Needs Modal credentials, RFDETR_EVAL_CLICKHOUSE_URL, and Vertex ADC (or GEMINI_API_KEY) for the mutator.
+#   genesis evolve examples/rfdetr_deka_qaso --config configs/rust/neon_rfdetr_deka_qaso.yaml --results-dir results/neon-genesis/rfdetr_deka_qaso/<stamp>
+
+evo:
+  num_generations: 16
+  max_evaluation_jobs: 2
+  llm_models: [gemini-4-neon]
+  llm_kwargs:
+    temperatures: [1.0]
+    max_tokens: 16384
+    reasoning_efforts: [disabled, medium]
+  patch_types: [diff, full]
+  patch_type_probs: [0.7, 0.3]
+  max_api_costs: 10
+
+db:
+  num_islands: 1
