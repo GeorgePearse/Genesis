@@ -127,3 +127,20 @@ pre-commit run --all-files
 ```
 
 Once installed, the hooks will automatically run when you commit changes to `pyproject.toml`.
+
+## import_neon_autoresearch.py
+
+**Purpose**: Load gemini-4-neon autoresearch experiments into Genesis run directories that `genesis inspect` lists.
+
+- Atlas conversations (`--pg-url`, read only): each brief in `machine_learning.vlm_chat_experiment_briefs` becomes
+  `results/neon/<model>/<conversation_id>/`; each arm is a program (overrides as JSON code, idea as feedback, parent
+  arm or replicated arm as parent, best validation metric as score).
+- Local loops (`--loop-run runs/<stamp>`): the MNIST speed loop's `trials.jsonl` + `<id>/train.py`; score is the
+  speed-up over the baseline's median seconds, parent is the best confirmed trial at the time.
+
+```bash
+uv run --script scripts/import_neon_autoresearch.py --out results \
+  --pg-url postgresql://agent_read_write@<host>:6432/itemmetadata \
+  --loop-run ../reactive-activations-mnist/autoresearch/mnist_speed/runs/20261127-155804
+genesis inspect --results-root results
+```
