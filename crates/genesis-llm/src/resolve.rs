@@ -9,7 +9,7 @@
 //! | `azure-<deployment>` | Azure OpenAI |
 //! | `claude-*`, `anthropic/<model>` | Anthropic |
 //! | `gpt-*`, `o<digit>*`, `chatgpt-*`, `openai/<model>` | OpenAI |
-//! | `gemini-*`, `google/<model>` | Gemini API |
+//! | `gemini-*`, `google/<model>` | Gemini API, or Vertex AI with ADC when no key is set |
 //! | `deepseek-*` | DeepSeek |
 
 use crate::agent::{agent_available, AgentSpec};
@@ -203,7 +203,12 @@ fn credential_sets(route: &Route) -> Vec<Vec<String>> {
         Route::OpenRouter { .. } => &[&["OPENROUTER_API_KEY"]],
         Route::DeepSeek { .. } => &[&["DEEPSEEK_API_KEY"]],
         Route::Anthropic { .. } => &[&["ANTHROPIC_API_KEY"], &["ANTHROPIC_AUTH_TOKEN"]],
-        Route::Gemini { .. } => &[&["GEMINI_API_KEY"], &["GOOGLE_API_KEY"]],
+        Route::Gemini { .. } => &[
+            &["GEMINI_API_KEY"],
+            &["GOOGLE_API_KEY"],
+            &["GENESIS_VERTEX_PROJECT"],
+            &["GOOGLE_CLOUD_PROJECT"],
+        ],
         Route::Local { api_key_env, .. } => {
             return api_key_env.iter().map(|name| vec![name.clone()]).collect();
         }

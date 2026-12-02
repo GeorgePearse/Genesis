@@ -1,0 +1,5 @@
+name = "rfdetr_deka_qaso"
+language = "python"
+init_program = "initial.py"
+eval_timeout_secs = 5400
+reference_score = 0.8667

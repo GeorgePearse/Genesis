@@ -90,3 +90,4 @@ openai/gpt-oss-120b,openrouter,0.15,0.6,,,,True,1,1
 z-ai/glm-4.6,openrouter,0.5,2.0,,,,True,1,0
 moonshotai/kimi-k2-0905,openrouter,0.6,2.5,,,,False,0,0
 moonshotai/kimi-k2-thinking,openrouter,0.6,2.5,,,,True,1,1
+gemini-4-neon,google,3.0,15.0,,,,True,0,0

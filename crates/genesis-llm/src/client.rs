@@ -13,7 +13,7 @@ use crate::embed::{
 use crate::extract::extract_json;
 use crate::providers::anthropic::{self, Anthropic, Credential};
 use crate::providers::cli::CliBackend;
-use crate::providers::gemini::{self, Gemini};
+use crate::providers::gemini::{self, Gemini, GeminiAuth};
 use crate::providers::mock::BuiltinMock;
 use crate::providers::openai::{Flavour, OpenAiCompat};
 use crate::providers::{Backend, Billed, Call, External, Failure};
@@ -306,11 +306,25 @@ impl LlmClient {
                     server_side_fallbacks: first_party && !opted_out,
                 })
             }
-            Route::Gemini { .. } => Arc::new(Gemini {
-                http: self.shared.http.clone(),
-                base_url: self.base_url("google", None, gemini::DEFAULT_BASE_URL),
-                api_key: self.api_key("google", &["GEMINI_API_KEY", "GOOGLE_API_KEY"], model)?,
-            }),
+            Route::Gemini { .. } => {
+                let key = self.api_key("google", &["GEMINI_API_KEY", "GOOGLE_API_KEY"], model);
+                let (base_url, auth) = match (key, gemini::vertex_project()) {
+                    (Ok(key), _) => (
+                        self.base_url("google", None, gemini::DEFAULT_BASE_URL),
+                        GeminiAuth::ApiKey(key),
+                    ),
+                    (Err(_), Some((project, location))) => (
+                        gemini::vertex_base_url(&project, &location),
+                        GeminiAuth::Vertex,
+                    ),
+                    (Err(err), None) => return Err(err),
+                };
+                Arc::new(Gemini {
+                    http: self.shared.http.clone(),
+                    base_url,
+                    auth,
+                })
+            }
             _ => unreachable!("every OpenAI-compatible route was handled above"),
         };
         Ok((backend, api_model))
